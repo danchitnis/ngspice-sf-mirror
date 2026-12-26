@@ -4731,6 +4731,8 @@ static char *inp_expand_macro_in_str(struct function_env *env, char *str)
     if (ciprefix(".model", search_ptr)){
         search_ptr = nexttok(search_ptr);
         search_ptr = nexttok(search_ptr);
+        if (!search_ptr || *search_ptr == '\0') // upon buggy input card
+            return str;
         char *end;
         findtok_noparen(&search_ptr, &search_ptr, &end);
     }
