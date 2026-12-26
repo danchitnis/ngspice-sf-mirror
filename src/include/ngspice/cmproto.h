@@ -87,8 +87,11 @@ int  cm_event_queue(double time);
 char *cm_message_get_errmsg(void);
 int  cm_message_send(char *msg);
 
-#ifdef __GNUC__
-int cm_message_printf(const char *fmt, ...) __attribute__ ((format (__printf__, 1, 2)));
+/* see https://stackoverflow.com/questions/59147875/how-do-i-work-around-the-unknown-conversion-type-character-z-in-format-compi */
+#if defined(__clang__)
+int cm_message_printf(const char *fmt, ...) __attribute__ ((format(printf, 1, 2)));
+#elif defined(__GNUC__)
+int cm_message_printf(const char *fmt, ...) __attribute__ ((format(gnu_printf, 1, 2)));
 #else
 int cm_message_printf(const char *fmt, ...);
 #endif
