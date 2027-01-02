@@ -9006,33 +9006,38 @@ static int inp_vdmos_model(struct card *deck)
                 wlb = wl;
                 if (search_plain_identifier(cut_line, "pchan") ||
                     cut_line[5] == 'p') {
-                    wl_append_word(NULL, &wl, copy("vdmosp ("));
+                    wl_append_word(NULL, &wl, copy("vdmosp"));
                 }
                 else {
-                    wl_append_word(NULL, &wl, copy("vdmosn ("));
+                    wl_append_word(NULL, &wl, copy("vdmosn"));
                 }
-                cut_line = cut_line + 6; /* skip VDMOS */
-
-                if (ciprefix("nchan", cut_line) || ciprefix("pchan", cut_line))
-                    cut_line = cut_line + 5; /* old VDMOS model, skip nchan, pchan */
-
+                cut_line = cut_line + 5; /* skip VDMOS */
                 cut_line = skip_ws(cut_line);
-                if (*cut_line == '(')
-                    cut_line = cut_line + 1;
-                new_line = NULL;
-                while (cut_line && *cut_line) {
-                    token = gettok_model(&cut_line);
-                    if (token && *token != '\0' &&
-                        !ciprefix("pchan", token) && !ciprefix("ron=", token) &&
-                        !ciprefix("vds=", token) && !ciprefix("qg=", token) &&
-                        !ciprefix("mfg=", token) && !ciprefix("nchan", token))
-                        wl_append_word(NULL, &wl, token);
-                    else {
-                        tfree(token);
-                    }
-                    if (*cut_line == ')' || *cut_line == '\0') {
-                        wl_append_word(NULL, &wl, copy(")"));
-                        break;
+                /* If model parameters are following, act as previously,
+                   otherwise skip further processing of cut_line.*/
+                if (*cut_line) {
+                    wl_append_word(NULL, &wl, copy(" ("));
+                    if (ciprefix("nchan", cut_line) || ciprefix("pchan", cut_line))
+                        cut_line = cut_line + 5; /* old VDMOS model, skip nchan, pchan */
+
+                    cut_line = skip_ws(cut_line);
+                    if (*cut_line == '(')
+                        cut_line = cut_line + 1;
+                    new_line = NULL;
+                    while (cut_line && *cut_line) {
+                        token = gettok_model(&cut_line);
+                        if (token && *token != '\0' &&
+                            !ciprefix("pchan", token) && !ciprefix("ron=", token) &&
+                            !ciprefix("vds=", token) && !ciprefix("qg=", token) &&
+                            !ciprefix("mfg=", token) && !ciprefix("nchan", token))
+                            wl_append_word(NULL, &wl, token);
+                        else {
+                            tfree(token);
+                        }
+                        if (*cut_line == ')' || *cut_line == '\0') {
+                            wl_append_word(NULL, &wl, copy(")"));
+                            break;
+                        }
                     }
                 }
                 new_line = wl_flatten(wlb);
