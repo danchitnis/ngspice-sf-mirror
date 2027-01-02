@@ -15,10 +15,10 @@ Author: 1985 Thomas L. Quarles
 
 #define GARBAGE " \t=(),"
 
-int INPgetStr(char **line, char **token, int gobble)
-				/* eat non-whitespace trash AFTER token? */
+int INPgetStr(char** line, char** token, int gobble)
+/* eat non-whitespace trash AFTER token? */
 {
-    char *point;
+    char* point;
     int escaped = 0;
     char separator = '\0';
 
@@ -29,11 +29,12 @@ int INPgetStr(char **line, char **token, int gobble)
         ++point;
 
     if (*point == '"') {
-	separator = '"';
-	point++;
-    } else if (*point == '\'') {
-	separator = '\'';
-	point++;
+        separator = '"';
+        point++;
+    }
+    else if (*point == '\'') {
+        separator = '\'';
+        point++;
     }
     /* mark beginning of token */
     *line = point;
@@ -52,7 +53,8 @@ int INPgetStr(char **line, char **token, int gobble)
             }
             ++point;
         }
-    } else {
+    }
+    else {
         /* Scan to next "garbage" character. */
 
         while (*point && !strchr(GARBAGE, *point))
@@ -63,16 +65,16 @@ int INPgetStr(char **line, char **token, int gobble)
 
     *token = TMALLOC(char, 1 + point - *line);
     if (!*token)
-	return (E_NOMEM);
-    (void) strncpy(*token, *line, (size_t) (point - *line));
+        return (E_NOMEM);
+    (void)strncpy(*token, *line, (size_t)(point - *line));
     *(*token + (point - *line)) = '\0';
 
     if (separator && *point == separator)
-	point++;	/* Skip closing separator */
+        point++;	/* Skip closing separator */
     *line = point;
 
     if (escaped) {
-        char *wp;
+        char* wp;
 
         /* Remove escaped quotes. */
 
@@ -87,15 +89,15 @@ int INPgetStr(char **line, char **token, int gobble)
     /* Gobble garbage to next token. */
 
     for (; **line != '\0'; (*line)++) {
-	if (**line == ' ')
-	    continue;
-	if (**line == '\t')
-	    continue;
-	if ((**line == '=') && gobble)
-	    continue;
-	if ((**line == ',') && gobble)
-	    continue;
-	break;
+        if (**line == ' ')
+            continue;
+        if (**line == '\t')
+            continue;
+        if ((**line == '=') && gobble)
+            continue;
+        if ((**line == ',') && gobble)
+            continue;
+        break;
     }
     return (OK);
 }
