@@ -25,7 +25,7 @@ int INPgetStr(char **line, char **token, int gobble)
     /* Scan along throwing away garbage characters. */
 
     point = *line;
-    while (strchr(GARBAGE, *point))
+    while (*point && strchr(GARBAGE, *point))
         ++point;
 
     if (*point == '"') {
